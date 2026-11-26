@@ -1,29 +1,27 @@
-import { Injectable } from '@nestjs/common';
-import { ConfigKey } from './config.key';
-import * as fs from 'fs';
 import * as dotenv from 'dotenv';
+import * as fs from 'fs';
+import { ConfigKey } from './config.key';
 
-@Injectable()
 export class ConfigService {
-  private readonly envConfig: Record<string, string>;
+  private readonly envConfig: { [key: string]: string };
 
   constructor() {
-    const envFile =
-      process.env.NODE_ENV === 'production'
-        ? '.env.production'
-        : '.env.development';
+    const env = process.env.NODE_ENV || 'development';
 
-    const envPath = `${process.cwd()}/${envFile}`;
-
-    if (!fs.existsSync(envPath)) {
-      console.error(`No se encontró el archivo ${envFile}`);
-      process.exit(1);
+    if (!['development', 'production'].includes(env)) {
+      throw new Error(`Entorno no válido: ${env}`);
     }
 
-    this.envConfig = dotenv.parse(fs.readFileSync(envPath));
+    const envFilePath = `${process.cwd()}/.env.${env}`;
+
+    if (!fs.existsSync(envFilePath)) {
+      throw new Error(`No se encontró el archivo: ${envFilePath}`);
+    }
+
+    this.envConfig = dotenv.parse(fs.readFileSync(envFilePath));
   }
 
-  get(key: ConfigKey): string {
+  get(key: ConfigKey): string | undefined {
     return this.envConfig[key];
   }
 }
