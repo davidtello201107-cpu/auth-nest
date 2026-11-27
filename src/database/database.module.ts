@@ -1,3 +1,4 @@
+
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -13,5 +14,6 @@ import { databaseProviders } from './database.providers';
       useFactory: databaseProviders,
     }),
   ],
+  exports: [TypeOrmModule],
 })
 export class DatabaseModule {}

@@ -3,6 +3,10 @@ import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { ConfigService } from '../config/config.service';
 import { ConfigKey } from '../config/config.key';
 
+import { Categoria } from '../modules/categoria/entities/categoria.entity';
+import { Persona } from '../modules/persona/entities/persona.entity';
+import { User } from '../modules/users/entities/user.entity';
+
 export const databaseProviders = (
   configService: ConfigService,
 ): TypeOrmModuleOptions => ({
@@ -12,6 +16,6 @@ export const databaseProviders = (
   username: configService.get(ConfigKey.DATABASE_USERNAME) || 'root',
   password: configService.get(ConfigKey.DATABASE_PASSWORD),
   database: configService.get(ConfigKey.DATABASE_NAME),
-  entities: [],
+  entities: [Categoria, Persona, User],
   synchronize: true,
 });
